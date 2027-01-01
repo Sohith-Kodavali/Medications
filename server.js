@@ -21,7 +21,7 @@ const state = fs.existsSync(dataFile)
   : { accessKey: crypto.randomBytes(18).toString('base64url'), vapid: webpush.generateVAPIDKeys(), devices: {} };
 if (!state.accessKey || !state.vapid || !state.devices) throw new Error('Invalid data/state.json');
 if (!fs.existsSync(dataFile)) save();
-webpush.setVapidDetails('mailto:reminders@example.invalid', state.vapid.publicKey, state.vapid.privateKey);
+webpush.setVapidDetails('https://github.com/Sohith-Kodavali/Medications', state.vapid.publicKey, state.vapid.privateKey);
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '16kb' }));

@@ -87,14 +87,13 @@ async function enableNotifications() {
     const key = keyInput.value.trim();
     if (!key) throw new Error('Enter the access key shown by your server.');
     localStorage.setItem('meds-access-key', key);
-    await api('/api/config');
     if (!window.isSecureContext || !('PushManager' in window) || !('Notification' in window)) {
       throw new Error('Install over HTTPS on a supported phone/browser.');
     }
     if (Notification.permission === 'denied') throw new Error('Notifications are blocked in phone settings.');
-    const registration = await getRegistration();
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') throw new Error('Notification permission was not granted.');
+    const registration = await getRegistration();
     const config = await api('/api/config');
     subscription = await registration.pushManager.getSubscription();
     if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(config.publicKey) });
