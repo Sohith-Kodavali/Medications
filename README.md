@@ -6,6 +6,8 @@ An installable personal medication checklist. Morning has 4 items; night has 3. 
 
 For Android with no server or database, a separate native Android app can schedule alarms on the phone and share its local checklist with a native widget. A PWA cannot schedule reliable notifications after it is closed. If you want to keep this as a web app, the alternative is a persistent push subscription store and a scheduled push sender.
 
+The native Android app is in [`android/`](android/README.md). It has its own local checklist, alerts, and widget. It does not sync with browser storage on the Vercel website.
+
 ## Run locally
 
 1. Install Node.js 20 or newer.
