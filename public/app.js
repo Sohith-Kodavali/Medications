@@ -124,7 +124,16 @@ document.querySelector('#install-button').addEventListener('click', async () => 
 
 keyInput.value = localStorage.getItem('meds-access-key') || '';
 render();
+const backendReady = api('/api/config').then(() => true).catch(() => {
+  document.querySelector('#access-key-label').hidden = true;
+  keyInput.hidden = true;
+  enableButton.hidden = true;
+  testButton.hidden = true;
+  status.textContent = 'Checklist-only mode: this host cannot send scheduled notifications. Use an always-running Node server for reminders.';
+  return false;
+});
 getRegistration().then(async registration => {
+  if (!await backendReady) return;
   subscription = await registration.pushManager?.getSubscription();
   if (subscription && keyInput.value) {
     try {
