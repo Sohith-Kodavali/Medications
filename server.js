@@ -3,7 +3,7 @@ const webpush = require('web-push');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { dueReminder, TIMES } = require('./schedule');
+const { dueReminder, TIMES, validTimes } = require('./schedule');
 
 const app = express();
 const dataDir = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -49,19 +49,29 @@ function validChecklist(value) {
 }
 
 app.post('/api/subscribe', (req, res) => {
-  const { subscription, timeZone, checklist } = req.body || {};
-  if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth || !validZone(timeZone)) {
-    return res.status(400).json({ error: 'Invalid push subscription or time zone' });
+  const { subscription, timeZone, checklist, times } = req.body || {};
+  if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth || !validZone(timeZone) || (times && !validTimes(times))) {
+    return res.status(400).json({ error: 'Invalid push subscription, time zone, or reminder times' });
   }
   const id = deviceId(subscription.endpoint);
   const prior = state.devices[id];
   state.devices[id] = {
     subscription, timeZone,
     checklist: validChecklist(checklist) ? checklist : prior?.checklist || null,
+    times: validTimes(times) ? times : prior?.times || TIMES,
     lastSent: prior?.lastSent || null,
   };
   save();
   res.json({ ok: true, id });
+});
+
+app.put('/api/schedule', (req, res) => {
+  const { endpoint, times } = req.body || {};
+  const device = typeof endpoint === 'string' && state.devices[deviceId(endpoint)];
+  if (!device || !validTimes(times)) return res.status(400).json({ error: 'Invalid reminder times or device' });
+  device.times = times;
+  save();
+  res.json({ ok: true });
 });
 
 app.put('/api/checklist', (req, res) => {
@@ -96,7 +106,7 @@ async function checkReminders() {
   try {
     const now = new Date();
     for (const [id, device] of Object.entries(state.devices)) {
-      const reminder = dueReminder(now, device.timeZone, device.checklist);
+      const reminder = dueReminder(now, device.timeZone, device.checklist, device.times);
       if (!reminder || device.lastSent === reminder.slot) continue;
       const label = reminder.period === 'morning' ? 'Morning' : 'Night';
       try {

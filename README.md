@@ -1,8 +1,10 @@
 # Medication Reminders
 
-An installable personal medication checklist. Morning has 4 items; night has 3. Each day starts with a fresh checklist. It sends push reminders at 7:30, 8:00, 8:30, 9:00, and 9:30 AM, plus 7:30, 8:00, 8:30, and 9:00 PM in the phone's time zone. A period's later reminders stop after every item in that period is checked.
+An installable personal medication checklist. Morning has 4 items; night has 3. Each day starts with a fresh checklist. Medicine names and all nine reminder times can be edited on the phone. The default times are 7:30, 8:00, 8:30, 9:00, and 9:30 AM, plus 7:30, 8:00, 8:30, and 9:00 PM in the phone's time zone. A period's later reminders stop after every item in that period is checked when the push server is in use.
 
 **Vercel serves the checklist only.** `vercel.json` selects a static deployment so the site loads without a server error. The push server needs a persistent writable `data/state.json` and a process that stays awake to check the schedule. Vercel Functions have ephemeral local storage and do not keep the `setInterval` timer running between requests. Scheduled push reminders will not work on Vercel. Use an always-running Node host with persistent storage for reminders. The phone itself needs no database or account.
+
+For Android with no server or database, a separate native Android app can schedule alarms on the phone and share its local checklist with a native widget. A PWA cannot schedule reliable notifications after it is closed. If you want to keep this as a web app, the alternative is a persistent push subscription store and a scheduled push sender.
 
 ## Run locally
 

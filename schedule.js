@@ -15,10 +15,20 @@ function localClock(now, timeZone) {
   };
 }
 
-function dueReminder(now, timeZone, checklist = {}) {
+function validTimes(times) {
+  return Boolean(times) && Object.entries(TIMES).every(([period, defaults]) => {
+    const values = times[period];
+    return Array.isArray(values) && values.length === defaults.length &&
+      values.every(value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)) &&
+      new Set(values).size === values.length;
+  }) && new Set([...times.morning, ...times.night]).size === TIMES.morning.length + TIMES.night.length;
+}
+
+function dueReminder(now, timeZone, checklist = {}, times = TIMES) {
   const clock = localClock(now, timeZone);
-  for (const [period, times] of Object.entries(TIMES)) {
-    if (times.includes(clock.time)) {
+  const schedule = validTimes(times) ? times : TIMES;
+  for (const [period, slots] of Object.entries(schedule)) {
+    if (slots.includes(clock.time)) {
       const done = checklist.date === clock.date &&
         Array.isArray(checklist[period]) && checklist[period].every(Boolean) &&
         checklist[period].length === (period === 'morning' ? 4 : 3);
@@ -28,4 +38,4 @@ function dueReminder(now, timeZone, checklist = {}) {
   return null;
 }
 
-module.exports = { TIMES, localClock, dueReminder };
+module.exports = { TIMES, localClock, dueReminder, validTimes };

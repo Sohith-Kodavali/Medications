@@ -26,19 +26,25 @@
     </section>
 
     <section class="medicine-card" aria-labelledby="morning-heading">
-      <div class="section-heading"><span class="period-icon morning-icon" aria-hidden="true">☀</span><div><h2 id="morning-heading">Morning</h2><p>7:30 – 9:30 AM</p></div><span id="morning-count" class="count">0/4</span></div>
+      <div class="section-heading"><span class="period-icon morning-icon" aria-hidden="true">☀</span><div><h2 id="morning-heading">Morning</h2><p id="morning-summary">7:30 – 9:30 AM</p></div><span id="morning-count" class="count">0/4</span><button id="edit-morning" class="edit-button" type="button">Edit</button></div>
       <div id="morning-list" class="check-list"></div>
     </section>
 
     <section class="medicine-card" aria-labelledby="night-heading">
-      <div class="section-heading"><span class="period-icon night-icon" aria-hidden="true">☾</span><div><h2 id="night-heading">Night</h2><p>7:30 – 9:00 PM</p></div><span id="night-count" class="count">0/3</span></div>
+      <div class="section-heading"><span class="period-icon night-icon" aria-hidden="true">☾</span><div><h2 id="night-heading">Night</h2><p id="night-summary">7:30 – 9:00 PM</p></div><span id="night-count" class="count">0/3</span><button id="edit-night" class="edit-button" type="button">Edit</button></div>
       <div id="night-list" class="check-list"></div>
     </section>
 
     <details class="settings-card" id="settings">
       <summary>Reminders & setup <span aria-hidden="true">⌄</span></summary>
       <div class="settings-content">
-        <p>Morning: 7:30, 8:00, 8:30, 9:00, 9:30 AM<br>Night: 7:30, 8:00, 8:30, 9:00 PM</p>
+        <h3>Reminder times</h3>
+        <form id="time-form">
+          <div id="morning-times" class="time-group"></div>
+          <div id="night-times" class="time-group"></div>
+          <button class="secondary-button" type="submit">Save times</button>
+        </form>
+        <p id="time-status" class="status" role="status"></p>
         <p>Reminders stop for a period once you tick all its medicines. Times follow this phone’s time zone.</p>
         <label id="access-key-label" for="access-key">Access key from your server</label>
         <input id="access-key" type="password" autocomplete="off" placeholder="Paste access key">
